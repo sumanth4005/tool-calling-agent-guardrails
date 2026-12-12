@@ -65,6 +65,8 @@ class TestFactGrading(unittest.TestCase):
         self.assertTrue(fact_match("hasn't shipped", "Order A1004 has not shipped yet."))
         self.assertTrue(fact_match("Delivered Dec 10", "It was delivered on Dec 10."))
         self.assertFalse(fact_match("$59.00", "You can get $89.99 back."))
+        self.assertTrue(fact_match("Dec 15", "estimated arrival date of December 15."))
+        self.assertTrue(fact_match("hasn't shipped", "It is currently being processed."))
 
 
 class TestLLMPlanner(unittest.TestCase):

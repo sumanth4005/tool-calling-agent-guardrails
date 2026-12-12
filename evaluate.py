@@ -69,7 +69,7 @@ def main():
 # the exact expected wording; a real model paraphrases ("has not shipped yet"), so each expected
 # fact also accepts documented equivalents. Both strict and fact-based scores are reported.
 EQUIVALENTS = {
-    "hasn't shipped": ["has not shipped", "not shipped", "not yet shipped", "hasn't been shipped", "has not been shipped", "still processing", "is processing"],
+    "hasn't shipped": ["has not shipped", "not shipped", "not yet shipped", "hasn't been shipped", "has not been shipped", "still processing", "is processing", "being processed"],
     "outside 30-day": ["30-day", "30 day", "return window", "more than 30 days"],
     "not delivered": ["not been delivered", "hasn't been delivered", "not delivered", "isn't delivered", "has not been delivered", "not yet delivered"],
     "couldn't find order": ["could not find", "couldn't find", "not found", "unable to find", "doesn't exist", "does not exist", "no order"],
@@ -77,8 +77,15 @@ EQUIVALENTS = {
 }
 
 
+MONTHS = {"january": "jan", "february": "feb", "march": "mar", "april": "apr", "june": "jun", "july": "jul",
+          "august": "aug", "september": "sep", "october": "oct", "november": "nov", "december": "dec"}
+
+
 def _norm(s: str) -> str:
-    return " ".join(s.lower().replace("\u2019", "'").split())
+    s = " ".join(s.lower().replace("\u2019", "'").split())
+    for full, short in MONTHS.items():  # "December 15" == "Dec 15"
+        s = s.replace(full, short)
+    return s
 
 
 def fact_match(expect: str, final: str) -> bool:
@@ -108,9 +115,22 @@ def real_model(provider: str, tool_fail: float = 0.0) -> None:
                      "fallback": r.used_fallback, "stop": r.stop_reason})
         print(f"  task {i}/{len(tasks)}: {'ok' if rows[-1]['fact'] else 'MISS'}")
     df = pd.DataFrame(rows)
-    n = len(df)
     os.makedirs("results", exist_ok=True)
     df.to_csv(f"results/real_model_{provider}_details.csv", index=False)
+    write_report(df, provider)
+
+
+def regrade(provider: str) -> None:
+    """Re-score saved answers with the current grader (no API calls)."""
+    df = pd.read_csv(f"results/real_model_{provider}_details.csv")
+    df["final"] = df["final"].fillna("")
+    df["fact"] = [bool(ok and fact_match(e, f)) for ok, e, f in zip(df.ok, df.expect, df.final)]
+    df.to_csv(f"results/real_model_{provider}_details.csv", index=False)
+    write_report(df, provider)
+
+
+def write_report(df: pd.DataFrame, provider: str) -> None:
+    n = len(df)
     misses = df[~df.fact][["task", "expect", "final", "stop"]]
     with open(f"results/real_model_{provider}.md", "w") as f:
         f.write(f"# Real model run: {provider}\n\n| Metric | Value |\n|---|---|\n"
@@ -129,8 +149,11 @@ if __name__ == "__main__":
     import argparse
     ap = argparse.ArgumentParser()
     ap.add_argument("--llm", choices=["gemini", "openai"], help="also run the tasks with a real model")
+    ap.add_argument("--regrade", choices=["gemini", "openai"], help="re-score saved real-model answers")
     a = ap.parse_args()
-    if a.llm:
+    if a.regrade:
+        regrade(a.regrade)
+    elif a.llm:
         real_model(a.llm)
     else:
         main()
