@@ -18,8 +18,17 @@ A customer-support agent loop built around **function calling with structured ou
 ```bash
 pip install -r requirements.txt
 python evaluate.py        # writes results/resilience.md and resilience.csv
-python -m unittest -v     # 9 tests
+python -m unittest -v     # 13 tests
 ```
+
+**Run with a real model** (any OpenAI-compatible function-calling API, including local Ollama or vLLM):
+
+```bash
+export LLM_API_KEY=...  LLM_MODEL=gpt-4o-mini   # or LLM_BASE_URL=http://localhost:11434/v1
+python run_live.py   # real model as primary, scripted planner as fallback
+```
+
+`llm_adapter.py` converts the model's native `tool_calls` into the agent's step format, so validation, retries, fallback and guardrails apply unchanged. Its tests run the full agent loop against a mocked API.
 
 `models.py` contains `ScriptedPlanner`, a deterministic stand-in for an LLM that plans the tool calls, and `FaultyModel`, which injects real-world LLM failure modes: malformed or truncated JSON, hallucinated tool names, missing arguments and wrong argument types. This makes the reliability logic testable and reproducible without an API key. A real model only needs the signature `(task, history, tool_schemas) -> str`.
 
@@ -36,8 +45,8 @@ python -m unittest -v     # 9 tests
 - **Tool retries** remove the 15% timeout losses.
 - **The fallback model** recovers the last few runs where the primary model kept failing.
 
-**Honest scope:** the planner is scripted and the fallback is fault-free, so these numbers measure the reliability *logic*, not a real LLM's planning quality. The next step is to run the same 30 tasks with a real function-calling model, measure its natural invalid-output rate, and compare cost and latency with and without fallback.
+**Honest scope:** the planner in the experiment is scripted and the fallback is fault-free, so these numbers measure the reliability *logic*, not a real LLM's planning quality. `run_live.py` runs the same 30 tasks with a real function-calling model to measure its natural invalid-output rate.
 
 ## Files
 
-`agent.py` (loop, validation, guardrails), `tools.py` (4 tools with fictional order data), `models.py` (planner and fault injection), `tasks.json` (30 tasks with expected facts), `evaluate.py`, `test_agent.py`.
+`agent.py` (loop, validation, guardrails), `llm_adapter.py` (real-model adapter), `run_live.py`, `tools.py` (4 tools with fictional order data), `models.py` (planner and fault injection), `tasks.json` (30 tasks with expected facts), `evaluate.py`, `test_agent.py`.
