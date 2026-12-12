@@ -32,6 +32,15 @@ python run_live.py   # real model as primary, scripted planner as fallback
 
 `models.py` contains `ScriptedPlanner`, a deterministic stand-in for an LLM that plans the tool calls, and `FaultyModel`, which injects real-world LLM failure modes: malformed or truncated JSON, hallucinated tool names, missing arguments and wrong argument types. This makes the reliability logic testable and reproducible without an API key. A real model only needs the signature `(task, history, tool_schemas) -> str`.
 
+### Run it with a real model
+
+`llm_providers.py` adds Google Gemini and any OpenAI-compatible endpoint (standard library only, timeouts, retries on 429/5xx), and `models.LLMPlanner` turns one into a planner using the same JSON tool protocol. The scripted planner stays as the fallback.
+
+```bash
+export GEMINI_API_KEY=...         # or OPENAI_API_KEY
+python evaluate.py --llm gemini   # writes results/real_model_gemini.md: success, invalid outputs, fallback use
+```
+
 ## Results: task success rate (30 tasks × 10 seeds per cell, tools time out 15% of the time)
 
 | Configuration | 0% bad outputs | 10% | 20% | 30% |

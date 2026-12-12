@@ -84,3 +84,33 @@ class FaultyModel:
             k = next(iter(data["args"]))
             data["args"][k] = 12345
         return json.dumps(data)
+
+
+AGENT_PROMPT = """You are a customer-support agent. Use the tools to answer the customer's request.
+Respond with ONLY one JSON object, either a tool call:
+  {{"tool": "<tool name>", "args": {{...}}}}
+or, when you have enough information, the final answer:
+  {{"final": "<short answer for the customer>"}}
+If there is no order number, open a support ticket with create_ticket, then give the final answer.
+
+Tools (JSON schema):
+{tools}
+
+Customer request: {task}
+
+Steps so far (tool results and errors):
+{history}
+"""
+
+
+class LLMPlanner:
+    """Wraps a real model (`complete(prompt) -> str`, e.g. llm_providers.GeminiLLM) as a planner."""
+
+    def __init__(self, complete):
+        self.complete = complete
+        self.name = getattr(complete, "name", "llm")
+
+    def __call__(self, task, history, tool_schemas) -> str:
+        return self.complete(AGENT_PROMPT.format(
+            tools=json.dumps(tool_schemas, indent=1), task=task,
+            history=json.dumps(history, indent=1) if history else "(none yet)"))

@@ -59,5 +59,19 @@ class TestGuardrails(unittest.TestCase):
         self.assertIn("unavailable", r.final)
 
 
+class TestLLMPlanner(unittest.TestCase):
+    def test_prompt_contains_tools_and_history(self):
+        from models import LLMPlanner
+        seen = {}
+
+        def fake(prompt):
+            seen["p"] = prompt
+            return '{"final": "done"}'
+        r = Agent(LLMPlanner(fake), TOOLS).run("Where is A1002?")
+        self.assertTrue(r.ok)
+        self.assertIn("track_package", seen["p"])
+        self.assertIn("Where is A1002?", seen["p"])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -65,5 +65,34 @@ def main():
     print(pivot.to_string())
 
 
+def real_model(provider: str, tool_fail: float = 0.0) -> None:
+    """Run the 30 tasks once with a real LLM (no injected faults) and report its own reliability."""
+    from llm_providers import from_env
+    from models import LLMPlanner
+    tasks = json.load(open("tasks.json"))
+    agent = Agent(LLMPlanner(from_env(provider)), build_tools(tool_fail), ScriptedPlanner())
+    ok = invalid = fallback = steps = 0
+    for t in tasks:
+        r = agent.run(t["task"])
+        ok += bool(r.ok and r.final and t["expect"].lower() in r.final.lower())
+        invalid += sum("invalid_output" in s for s in r.trace)
+        fallback += r.used_fallback
+        steps += r.steps
+    n = len(tasks)
+    os.makedirs("results", exist_ok=True)
+    with open(f"results/real_model_{provider}.md", "w") as f:
+        f.write(f"# Real model run: {provider}\n\n| Metric | Value |\n|---|---|\n"
+                f"| Task success | {ok}/{n} |\n| Invalid model outputs (total) | {invalid} |\n"
+                f"| Tasks that needed the fallback | {fallback} |\n| Avg steps | {steps / n:.2f} |\n")
+    print(f"success {ok}/{n}, invalid outputs {invalid}, fallback used {fallback}")
+
+
 if __name__ == "__main__":
-    main()
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--llm", choices=["gemini", "openai"], help="also run the tasks with a real model")
+    a = ap.parse_args()
+    if a.llm:
+        real_model(a.llm)
+    else:
+        main()
