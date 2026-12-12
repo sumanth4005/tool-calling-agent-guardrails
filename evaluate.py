@@ -65,26 +65,64 @@ def main():
     print(pivot.to_string())
 
 
+# Fact-based grading for free-text answers from a real model. The scripted planner always uses
+# the exact expected wording; a real model paraphrases ("has not shipped yet"), so each expected
+# fact also accepts documented equivalents. Both strict and fact-based scores are reported.
+EQUIVALENTS = {
+    "hasn't shipped": ["has not shipped", "not shipped", "not yet shipped", "hasn't been shipped", "has not been shipped", "still processing", "is processing"],
+    "outside 30-day": ["30-day", "30 day", "return window", "more than 30 days"],
+    "not delivered": ["not been delivered", "hasn't been delivered", "not delivered", "isn't delivered", "has not been delivered", "not yet delivered"],
+    "couldn't find order": ["could not find", "couldn't find", "not found", "unable to find", "doesn't exist", "does not exist", "no order"],
+    "opened ticket": ["ticket"],
+}
+
+
+def _norm(s: str) -> str:
+    return " ".join(s.lower().replace("\u2019", "'").split())
+
+
+def fact_match(expect: str, final: str) -> bool:
+    f, e = _norm(final or ""), _norm(expect)
+    if e in f:
+        return True
+    if e.startswith("delivered ") or e.startswith("arriving "):  # status word + date, any order
+        word, date = e.split(" ", 1)
+        return word[:6] in f and date in f
+    return any(alt in f for alt in EQUIVALENTS.get(expect, []))
+
+
 def real_model(provider: str, tool_fail: float = 0.0) -> None:
-    """Run the 30 tasks once with a real LLM (no injected faults) and report its own reliability."""
+    """Run the 30 tasks once with a real LLM (no injected faults) and report its own reliability.
+    Saves every answer so failures can be inspected."""
     from llm_providers import from_env
     from models import LLMPlanner
     tasks = json.load(open("tasks.json"))
     agent = Agent(LLMPlanner(from_env(provider)), build_tools(tool_fail), ScriptedPlanner())
-    ok = invalid = fallback = steps = 0
-    for t in tasks:
+    rows = []
+    for i, t in enumerate(tasks, 1):
         r = agent.run(t["task"])
-        ok += bool(r.ok and r.final and t["expect"].lower() in r.final.lower())
-        invalid += sum("invalid_output" in s for s in r.trace)
-        fallback += r.used_fallback
-        steps += r.steps
-    n = len(tasks)
+        rows.append({"task": t["task"], "expect": t["expect"], "final": r.final, "ok": r.ok,
+                     "strict": bool(r.ok and r.final and t["expect"].lower() in r.final.lower()),
+                     "fact": bool(r.ok and fact_match(t["expect"], r.final)),
+                     "steps": r.steps, "invalid_outputs": sum("invalid_output" in s for s in r.trace),
+                     "fallback": r.used_fallback, "stop": r.stop_reason})
+        print(f"  task {i}/{len(tasks)}: {'ok' if rows[-1]['fact'] else 'MISS'}")
+    df = pd.DataFrame(rows)
+    n = len(df)
     os.makedirs("results", exist_ok=True)
+    df.to_csv(f"results/real_model_{provider}_details.csv", index=False)
+    misses = df[~df.fact][["task", "expect", "final", "stop"]]
     with open(f"results/real_model_{provider}.md", "w") as f:
         f.write(f"# Real model run: {provider}\n\n| Metric | Value |\n|---|---|\n"
-                f"| Task success | {ok}/{n} |\n| Invalid model outputs (total) | {invalid} |\n"
-                f"| Tasks that needed the fallback | {fallback} |\n| Avg steps | {steps / n:.2f} |\n")
-    print(f"success {ok}/{n}, invalid outputs {invalid}, fallback used {fallback}")
+                f"| Task success (fact-based grading) | {int(df.fact.sum())}/{n} |\n"
+                f"| Task success (strict exact wording) | {int(df.strict.sum())}/{n} |\n"
+                f"| Invalid model outputs (total) | {int(df.invalid_outputs.sum())} |\n"
+                f"| Tasks that needed the fallback | {int(df.fallback.sum())} |\n"
+                f"| Avg steps | {df.steps.mean():.2f} |\n\n## Misses\n\n"
+                + (misses.to_markdown(index=False) if len(misses) else "None.") + "\n")
+    print(f"success {int(df.fact.sum())}/{n} (strict wording {int(df.strict.sum())}/{n}), "
+          f"invalid outputs {int(df.invalid_outputs.sum())}, fallback used {int(df.fallback.sum())}")
+    print(f"details: results/real_model_{provider}.md")
 
 
 if __name__ == "__main__":

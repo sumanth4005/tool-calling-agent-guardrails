@@ -59,6 +59,14 @@ class TestGuardrails(unittest.TestCase):
         self.assertIn("unavailable", r.final)
 
 
+class TestFactGrading(unittest.TestCase):
+    def test_paraphrases_accepted(self):
+        from evaluate import fact_match
+        self.assertTrue(fact_match("hasn't shipped", "Order A1004 has not shipped yet."))
+        self.assertTrue(fact_match("Delivered Dec 10", "It was delivered on Dec 10."))
+        self.assertFalse(fact_match("$59.00", "You can get $89.99 back."))
+
+
 class TestLLMPlanner(unittest.TestCase):
     def test_prompt_contains_tools_and_history(self):
         from models import LLMPlanner
