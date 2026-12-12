@@ -54,6 +54,24 @@ python evaluate.py --llm gemini   # writes results/real_model_gemini.md: success
 - **Tool retries** remove the 15% timeout losses.
 - **The fallback model** recovers the last few runs where the primary model kept failing.
 
+## Real model results: Gemini 3.5 Flash-Lite as the planner
+
+Same 30 tasks, no injected faults, scripted planner kept as the fallback (`results/real_model_gemini.md`).
+
+| Metric | Result |
+|---|---|
+| Task success (fact-based grading) | **28/30** |
+| Task success (strict exact wording) | 13/30 |
+| Invalid model outputs | **0** |
+| Tasks that needed the fallback model | 0 |
+| Avg steps per task | 2.4 |
+
+**The two real failures were tool-selection errors:**
+- "track A1001 please": the model treated the order ID as a tracking number, the lookup failed, and it opened a support ticket instead of calling `lookup_order` first.
+- "Where is A1003?": it answered from the order record ("delivered 45 days ago") without calling `track_package`, so the delivery date was missing.
+
+**Grading lesson:** my first grader matched exact phrases and scored the same run 13/30. A real model paraphrases ("has not shipped yet", "December 15"), so I switched to fact-based grading with documented equivalents and report both scores. Saved answers can be re-scored without new API calls: `python evaluate.py --regrade gemini`.
+
 **Honest scope:** the planner in the experiment is scripted and the fallback is fault-free, so these numbers measure the reliability *logic*, not a real LLM's planning quality. `run_live.py` runs the same 30 tasks with a real function-calling model to measure its natural invalid-output rate.
 
 ## Files
