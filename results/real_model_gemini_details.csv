@@ -1,0 +1,31 @@
+task,expect,final,ok,strict,fact,steps,invalid_outputs,fallback,stop
+Where is my order A1002?,In transit,"Your order A1002 (office chair) has been shipped and is currently in transit, arriving on Dec 15 with tracking number 1Z999B2.",True,True,True,3,0,False,answered
+Has A1001 been delivered?,delivered,"Yes, order A1001 (wireless headphones) has been delivered.",True,True,True,2,0,False,answered
+track order A1005,Delivered Dec 10,"Your order A1005 (keyboard) was delivered on Dec 10, tracking number 1Z999E5.",True,False,True,3,0,False,answered
+When will A1004 arrive?,hasn't shipped,"Your order for the standing desk is currently being processed and does not have a tracking number yet, so a specific arrival date is not available at this time.",True,False,True,2,0,False,answered
+Where is A1003?,Delivered Oct 29,Order A1003 for the USB-C cable was delivered 45 days ago. The tracking number is 1Z999C3.,True,False,False,3,0,False,answered
+shipping status for a1002,arriving Dec 15,"Your order A1002 (office chair) has been shipped and is currently in transit, arriving on Dec 15 with tracking number 1Z999B2.",True,False,True,4,0,False,answered
+I want a refund for A1003,outside 30-day,"I'm sorry, but your order A1003 is not eligible for a refund because it is outside the 30-day return window.",True,False,True,2,0,False,answered
+Can I return A1001?,$89.99,"Yes, you are eligible for a refund of $89.99 for order A1001.",True,True,True,2,0,False,answered
+refund A1005 please,$59.00,Your refund of $59.00 for order A1005 has been processed successfully and is eligible.,True,True,True,2,0,False,answered
+Return the chair from order A1002,not delivered,We are unable to process the return for order A1002 yet because the order has not been delivered.,True,False,True,2,0,False,answered
+I'd like a refund on A1004,not delivered,"I'm sorry, but your order A1004 is not eligible for a refund yet because it has not been delivered.",True,False,True,2,0,False,answered
+refund for A9999,couldn't find order,"I could not find order A9999 in our system, so I have opened a support ticket (T-8516) for a human agent to assist you further.",True,False,True,3,0,False,answered
+What did I buy in A1001?,wireless headphones,"In order A1001, you bought wireless headphones for $89.99.",True,True,True,2,0,False,answered
+How much was order A1004?,$499.00,Order A1004 (standing desk) was $499.00.,True,True,True,2,0,False,answered
+status of A1003,delivered,Your order A1003 (USB-C cable) was delivered 45 days ago.,True,True,True,2,0,False,answered
+Tell me about order A1002,office chair,"Your order A1002 for an office chair ($249.00) has been shipped and is currently in transit, with an estimated arrival date of December 15 (tracking number: 1Z999B2).",True,True,True,3,0,False,answered
+what's in order a1005,keyboard,Order a1005 contains a keyboard priced at $59.00 and has been delivered.,True,True,True,2,0,False,answered
+Where is A9998?,couldn't find order,"I couldn't find any information for tracking number A9998, so I have opened a support ticket (T-7501) for our team to investigate further.",True,False,True,3,0,False,answered
+My package never arrived and I don't have the order number,opened ticket,I have created a support ticket (T-7406) for you since you didn't have an order number. A human agent will assist you shortly.,True,False,True,2,0,False,answered
+"I was charged twice, help",opened ticket,I have opened a support ticket (T-6423) with high priority regarding the duplicate charge. A human support agent will assist you shortly.,True,False,True,2,0,False,answered
+The app keeps crashing when I check out,opened ticket,I have created a high-priority support ticket (T-9554) for the app crashing issue during checkout. Our technical team will look into it shortly.,True,False,True,2,0,False,answered
+track A1001 please,Delivered Dec 1,"I could not find the tracking number A1001, so I have opened support ticket T-8431 for you. A customer support agent will assist you shortly.",True,False,False,3,0,False,answered
+Can I get my money back for A1005?,$59.00,"Yes, you are eligible for a refund of $59.00 for order A1005.",True,True,True,2,0,False,answered
+"Return A1003, it broke",outside 30-day,"I'm sorry, but we cannot process a return for order A1003 because it is outside the 30-day return window.",True,False,True,2,0,False,answered
+"Where's my standing desk, order A1004?",hasn't shipped,Your order A1004 (standing desk) is currently processing and has not shipped yet.,True,False,True,2,0,False,answered
+lookup A1002,shipped,"Order A1002 (office chair) has been shipped and is currently in transit with tracking number 1Z999B2, arriving on Dec 15.",True,True,True,3,0,False,answered
+I need a refund for A1001,$89.99,Your order A1001 is eligible for a full refund of $89.99. I have processed your request.,True,True,True,2,0,False,answered
+when does A1002 arrive,Dec 15,"Your order A1002 (office chair) has been shipped and is currently in transit, with an estimated arrival date of December 15.",True,False,True,4,0,False,answered
+details for order A1003,USB-C cable,Order A1003 for a USB-C cable (price: $12.50) was delivered 45 days ago with tracking number 1Z999C3.,True,True,True,2,0,False,answered
+Please return order A1002,not delivered,"I'm sorry, but order A1002 is not eligible for a return yet because it has not been delivered.",True,False,True,2,0,False,answered
