@@ -1,6 +1,6 @@
 """Real LLM providers behind one tiny interface: `complete(prompt) -> str`.
 
-- GeminiLLM:  Google Gemini REST API (set GEMINI_API_KEY).
+- GeminiLLM:  Google Gemini REST API (set GEMINI_API_KEY; optional GEMINI_MODEL).
 - OpenAICompatibleLLM: any OpenAI-compatible chat endpoint (OpenAI, Azure OpenAI, vLLM, Ollama...)
   (set OPENAI_API_KEY, optional OPENAI_BASE_URL).
 
@@ -37,8 +37,11 @@ def _post(url: str, body: dict, headers: dict, timeout: float = 30, retries: int
 
 
 class GeminiLLM:
-    def __init__(self, model: str = "gemini-2.5-flash", api_key: str | None = None, temperature: float = 0.0,
+    def __init__(self, model: str | None = None, api_key: str | None = None, temperature: float = 0.0,
                  json_mode: bool = True, opener=urllib.request.urlopen):
+        # Model names change over time: set GEMINI_MODEL to any model your key lists
+        # (GET https://generativelanguage.googleapis.com/v1beta/models). Default: Google's latest Flash alias.
+        model = model or os.environ.get("GEMINI_MODEL", "gemini-flash-latest")
         self.model, self.temperature, self.json_mode, self.opener = model, temperature, json_mode, opener
         self.api_key = api_key or os.environ.get("GEMINI_API_KEY")
         if not self.api_key:
