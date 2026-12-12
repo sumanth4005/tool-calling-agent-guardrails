@@ -1,5 +1,8 @@
 import io
 import json
+import os
+
+os.environ["LLM_RPM"] = "0"  # no client-side throttling in tests
 import unittest
 import urllib.error
 
