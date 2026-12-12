@@ -1,0 +1,122 @@
+[
+ {
+  "task": "Where is my order A1002?",
+  "expect": "In transit"
+ },
+ {
+  "task": "Has A1001 been delivered?",
+  "expect": "delivered"
+ },
+ {
+  "task": "track order A1005",
+  "expect": "Delivered Dec 10"
+ },
+ {
+  "task": "When will A1004 arrive?",
+  "expect": "hasn't shipped"
+ },
+ {
+  "task": "Where is A1003?",
+  "expect": "Delivered Oct 29"
+ },
+ {
+  "task": "shipping status for a1002",
+  "expect": "arriving Dec 15"
+ },
+ {
+  "task": "I want a refund for A1003",
+  "expect": "outside 30-day"
+ },
+ {
+  "task": "Can I return A1001?",
+  "expect": "$89.99"
+ },
+ {
+  "task": "refund A1005 please",
+  "expect": "$59.00"
+ },
+ {
+  "task": "Return the chair from order A1002",
+  "expect": "not delivered"
+ },
+ {
+  "task": "I'd like a refund on A1004",
+  "expect": "not delivered"
+ },
+ {
+  "task": "refund for A9999",
+  "expect": "couldn't find order"
+ },
+ {
+  "task": "What did I buy in A1001?",
+  "expect": "wireless headphones"
+ },
+ {
+  "task": "How much was order A1004?",
+  "expect": "$499.00"
+ },
+ {
+  "task": "status of A1003",
+  "expect": "delivered"
+ },
+ {
+  "task": "Tell me about order A1002",
+  "expect": "office chair"
+ },
+ {
+  "task": "what's in order a1005",
+  "expect": "keyboard"
+ },
+ {
+  "task": "Where is A9998?",
+  "expect": "couldn't find order"
+ },
+ {
+  "task": "My package never arrived and I don't have the order number",
+  "expect": "opened ticket"
+ },
+ {
+  "task": "I was charged twice, help",
+  "expect": "opened ticket"
+ },
+ {
+  "task": "The app keeps crashing when I check out",
+  "expect": "opened ticket"
+ },
+ {
+  "task": "track A1001 please",
+  "expect": "Delivered Dec 1"
+ },
+ {
+  "task": "Can I get my money back for A1005?",
+  "expect": "$59.00"
+ },
+ {
+  "task": "Return A1003, it broke",
+  "expect": "outside 30-day"
+ },
+ {
+  "task": "Where's my standing desk, order A1004?",
+  "expect": "hasn't shipped"
+ },
+ {
+  "task": "lookup A1002",
+  "expect": "shipped"
+ },
+ {
+  "task": "I need a refund for A1001",
+  "expect": "$89.99"
+ },
+ {
+  "task": "when does A1002 arrive",
+  "expect": "Dec 15"
+ },
+ {
+  "task": "details for order A1003",
+  "expect": "USB-C cable"
+ },
+ {
+  "task": "Please return order A1002",
+  "expect": "not delivered"
+ }
+]
