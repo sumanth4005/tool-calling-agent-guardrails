@@ -1,0 +1,72 @@
+{
+ "task": "Can I return A1001?",
+ "final": "Order A1001 is eligible for a refund of $89.99.",
+ "stop_reason": "answered",
+ "used_fallback": true,
+ "trace": [
+  {
+   "step": 1,
+   "model": "scripted-planner+faults(0.5)",
+   "invalid_output": "unknown tool 'lookuporder_v2'. Allowed: ['create_ticket', 'lookup_order', 'refund_quote', 'track_package']"
+  },
+  {
+   "step": 2,
+   "model": "scripted-planner+faults(0.5)",
+   "invalid_output": "argument 'order_id' must be str"
+  },
+  {
+   "step": 2,
+   "event": "switched to fallback model scripted-planner"
+  },
+  {
+   "step": 3,
+   "tool": "lookup_order",
+   "tool_error": "lookup_order timed out",
+   "attempt": 1,
+   "backoff_s": 0.5
+  },
+  {
+   "step": 3,
+   "tool": "lookup_order",
+   "tool_error": "lookup_order timed out",
+   "attempt": 2,
+   "backoff_s": 1.0
+  },
+  {
+   "step": 3,
+   "tool": "lookup_order",
+   "args": {
+    "order_id": "A1001"
+   },
+   "attempt": 3
+  },
+  {
+   "step": 4,
+   "tool": "refund_quote",
+   "tool_error": "refund_quote timed out",
+   "attempt": 1,
+   "backoff_s": 0.5
+  },
+  {
+   "step": 4,
+   "tool": "refund_quote",
+   "tool_error": "refund_quote timed out",
+   "attempt": 2,
+   "backoff_s": 1.0
+  },
+  {
+   "step": 4,
+   "tool": "refund_quote",
+   "args": {
+    "order_id": "A1001"
+   },
+   "attempt": 3
+  },
+  {
+   "step": 5,
+   "model": "scripted-planner",
+   "final": true,
+   "ms": 0.011
+  }
+ ]
+}

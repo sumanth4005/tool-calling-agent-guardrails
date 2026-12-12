@@ -1,0 +1,17 @@
+bad_output_rate,config,success,avg_steps,fallback_used
+0.0,naive,0.783,2.19,0.0
+0.0,+ validation,0.783,2.19,0.0
+0.0,+ tool retries,1.0,2.47,0.0
+0.0,+ fallback model,1.0,2.47,0.0
+0.1,naive,0.59,2.01,0.0
+0.1,+ validation,0.783,2.45,0.0
+0.1,+ tool retries,1.0,2.76,0.0
+0.1,+ fallback model,1.0,2.76,0.017
+0.2,naive,0.44,1.86,0.0
+0.2,+ validation,0.78,2.73,0.0
+0.2,+ tool retries,0.997,3.11,0.0
+0.2,+ fallback model,1.0,3.06,0.103
+0.3,naive,0.33,1.72,0.0
+0.3,+ validation,0.777,3.12,0.0
+0.3,+ tool retries,0.993,3.56,0.0
+0.3,+ fallback model,1.0,3.36,0.217
