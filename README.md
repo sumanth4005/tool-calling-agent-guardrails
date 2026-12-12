@@ -18,7 +18,7 @@ A customer-support agent loop built around **function calling with structured ou
 ```bash
 pip install -r requirements.txt
 python evaluate.py        # writes results/resilience.md and resilience.csv
-python -m unittest -v     # 13 tests
+python -m unittest -v     # 18 tests
 ```
 
 **Run with a real model** (any OpenAI-compatible function-calling API, including local Ollama or vLLM):
